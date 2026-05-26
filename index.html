@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Inkwell — A Modern Blog</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,300;1,9..144,400;1,9..144,700&family=Jost:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════
+     PAGE · AUTH
+     ════════════════════════════════════════════════ -->
+<div id="pg-auth" class="page active">
+  <div class="auth-layout">
+
+    <!-- Left panel — branding -->
+    <div class="auth-left">
+      <div class="auth-brand-wrap">
+        <div class="auth-logo">
+          <i class="fas fa-feather-pointed"></i>
+        </div>
+        <h1 class="auth-site-name">Inkwell</h1>
+        <p class="auth-site-tagline">Where ideas find their words.</p>
+      </div>
+      <div class="auth-quote-block">
+        <blockquote>"A writer only begins a book. A reader finishes it."</blockquote>
+        <cite>— Samuel Johnson</cite>
+      </div>
+      <div class="auth-deco-lines">
+        <div class="al1"></div><div class="al2"></div><div class="al3"></div>
+      </div>
+    </div>
+
+    <!-- Right panel — form -->
+    <div class="auth-right">
+      <div class="auth-card">
+        <!-- Tab toggle -->
+        <div class="auth-tabs">
+          <button class="atab active" id="tabLogin" onclick="authSwitch('login')">Sign In</button>
+          <button class="atab" id="tabSignup" onclick="authSwitch('signup')">Create Account</button>
+          <span class="atab-ink" id="atabInk"></span>
+        </div>
+
+        <!-- LOGIN -->
+        <form class="auth-form" id="loginForm" onsubmit="doLogin(event)">
+          <p class="form-welcome">Welcome back, writer.</p>
+          <div class="fgroup">
+            <label>Email</label>
+            <div class="finput-wrap">
+              <i class="fas fa-envelope"></i>
+              <input type="email" id="liEmail" placeholder="you@example.com" autocomplete="email" required/>
+            </div>
+            <span class="ferr" id="liEmailErr"></span>
+          </div>
+          <div class="fgroup">
+            <label>Password</label>
+            <div class="finput-wrap">
+              <i class="fas fa-lock"></i>
+              <input type="password" id="liPass" placeholder="••••••••" autocomplete="current-password" required/>
+              <button type="button" class="feye" onclick="toggleEye('liPass',this)"><i class="fas fa-eye"></i></button>
+            </div>
+            <span class="ferr" id="liPassErr"></span>
+          </div>
+          <div class="auth-msg hidden" id="loginMsg"></div>
+          <button type="submit" class="btn-auth">
+            Sign In <i class="fas fa-arrow-right"></i>
+          </button>
+          <p class="auth-hint-text">Demo: <b>user@inkwell.com</b> / <b>demo1234</b></p>
+        </form>
+
+        <!-- SIGNUP -->
+        <form class="auth-form hidden" id="signupForm" onsubmit="doSignup(event)">
+          <p class="form-welcome">Start your writing journey.</p>
+          <div class="fgroup">
+            <label>Full Name</label>
+            <div class="finput-wrap">
+              <i class="fas fa-user"></i>
+              <input type="text" id="suName" placeholder="Your name" autocomplete="name" required/>
+            </div>
+            <span class="ferr" id="suNameErr"></span>
+          </div>
+          <div class="fgroup">
+            <label>Email</label>
+            <div class="finput-wrap">
+              <i class="fas fa-envelope"></i>
+              <input type="email" id="suEmail" placeholder="you@example.com" autocomplete="email" required/>
+            </div>
+            <span class="ferr" id="suEmailErr"></span>
+          </div>
+          <div class="fgroup">
+            <label>Password <span class="label-hint">(min 6 chars)</span></label>
+            <div class="finput-wrap">
+              <i class="fas fa-lock"></i>
+              <input type="password" id="suPass" placeholder="Create a password" autocomplete="new-password" required/>
+              <button type="button" class="feye" onclick="toggleEye('suPass',this)"><i class="fas fa-eye"></i></button>
+            </div>
+            <span class="ferr" id="suPassErr"></span>
+          </div>
+          <div class="fgroup">
+            <label>Bio <span class="label-hint">(optional)</span></label>
+            <textarea id="suBio" placeholder="Tell readers a bit about yourself…" rows="2"></textarea>
+          </div>
+          <div class="auth-msg hidden" id="signupMsg"></div>
+          <button type="submit" class="btn-auth">
+            Create Account <i class="fas fa-feather-pointed"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════
+     PAGE · FEED (Home)
+     ════════════════════════════════════════════════ -->
+<div id="pg-feed" class="page">
+
+  <!-- Navbar -->
+  <header class="navbar" id="navbar">
+    <div class="nb-brand" onclick="goPage('feed')">
+      <i class="fas fa-feather-pointed"></i>
+      <span>Inkwell</span>
+    </div>
+
+    <nav class="nb-nav" id="nbNav">
+      <button class="nb-link active" data-filter="all" onclick="setFeedFilter('all',this)">All</button>
+      <button class="nb-link" data-filter="mine" onclick="setFeedFilter('mine',this)">My Posts</button>
+      <button class="nb-link" data-filter="bookmarks" onclick="setFeedFilter('bookmarks',this)">Bookmarks</button>
+    </nav>
+
+    <div class="nb-actions">
+      <div class="nb-search-wrap">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchQ" placeholder="Search posts…" oninput="renderFeed()"/>
+      </div>
+      <button class="btn-write" onclick="openEditor()">
+        <i class="fas fa-pen-nib"></i> <span>Write</span>
+      </button>
+      <div class="nb-avatar-wrap">
+        <div class="nb-avatar" id="nbAvatar" onclick="toggleUserMenu()">U</div>
+        <div class="nb-dropdown hidden" id="nbDropdown">
+          <div class="nbd-info">
+            <div class="nbd-name" id="nbdName">User</div>
+            <div class="nbd-email" id="nbdEmail">user@example.com</div>
+          </div>
+          <button class="nbd-item" onclick="goPage('profile')">
+            <i class="fas fa-user"></i> My Profile
+          </button>
+          <button class="nbd-item" onclick="openEditor()">
+            <i class="fas fa-pen-nib"></i> Write Post
+          </button>
+          <div class="nbd-divider"></div>
+          <button class="nbd-item danger" onclick="doLogout()">
+            <i class="fas fa-sign-out-alt"></i> Sign Out
+          </button>
+        </div>
+      </div>
+      <button class="hamburger" id="hamburger" onclick="toggleMobileNav()">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero strip -->
+  <div class="feed-hero">
+    <div class="fh-inner">
+      <div class="fh-text">
+        <div class="fh-label">The Inkwell Journal</div>
+        <h2 class="fh-title">Stories, ideas &amp;<br/><em>perspectives</em></h2>
+      </div>
+      <div class="fh-tagbar" id="tagBar"><!-- rendered --></div>
+    </div>
+  </div>
+
+  <!-- Category / sort strip -->
+  <div class="feed-controls">
+    <div class="fc-left">
+      <span class="fc-count" id="fcCount">0 posts</span>
+    </div>
+    <div class="fc-right">
+      <select id="sortSel" onchange="renderFeed()">
+        <option value="newest">Newest First</option>
+        <option value="oldest">Oldest First</option>
+        <option value="popular">Most Liked</option>
+        <option value="az">Title A–Z</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Feed grid -->
+  <main class="feed-grid" id="feedGrid"></main>
+
+  <!-- Empty state -->
+  <div class="feed-empty hidden" id="feedEmpty">
+    <i class="fas fa-scroll"></i>
+    <h3>No posts found</h3>
+    <p>Try a different search or be the first to write something.</p>
+    <button onclick="openEditor()"><i class="fas fa-pen-nib"></i> Write the first post</button>
+  </div>
+
+  <footer class="site-footer">
+    <i class="fas fa-feather-pointed"></i>
+    <span>Inkwell © 2026 · Made with words</span>
+  </footer>
+</div>
+
+<!-- ════════════════════════════════════════════════
+     PAGE · POST READER
+     ════════════════════════════════════════════════ -->
+<div id="pg-post" class="page">
+  <div class="reader-bar">
+    <button class="back-btn" onclick="goPage('feed')">
+      <i class="fas fa-arrow-left"></i> Back to Feed
+    </button>
+    <div class="reader-progress-wrap">
+      <div class="reader-progress" id="readerProgress"></div>
+    </div>
+    <div class="reader-bar-actions" id="readerBarActions"></div>
+  </div>
+
+  <article class="reader-article" id="readerArticle">
+    <!-- filled by JS -->
+  </article>
+
+  <!-- Comments -->
+  <section class="comments-section" id="commentsSection">
+    <h3 class="comments-title"><i class="fas fa-comments"></i> Discussion <span id="commentCount">0</span></h3>
+
+    <!-- Add comment -->
+    <div class="comment-compose" id="commentCompose">
+      <div class="cc-avatar" id="ccAvatar">U</div>
+      <div class="cc-input-wrap">
+        <textarea id="commentInput" placeholder="Share your thoughts…" rows="3"
+                  oninput="autoResize(this)"></textarea>
+        <div class="cc-actions">
+          <span class="cc-char" id="ccChar">0 / 500</span>
+          <button class="btn-comment-post" onclick="postComment()">
+            <i class="fas fa-paper-plane"></i> Post
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comments list -->
+    <div class="comments-list" id="commentsList"></div>
+  </section>
+</div>
+
+<!-- ════════════════════════════════════════════════
+     PAGE · EDITOR (Write / Edit)
+     ════════════════════════════════════════════════ -->
+<div id="pg-editor" class="page">
+  <div class="editor-header">
+    <button class="back-btn" onclick="goPage('feed')">
+      <i class="fas fa-arrow-left"></i> Discard
+    </button>
+    <div class="editor-status" id="editorStatus">Draft</div>
+    <button class="btn-publish" id="btnPublish" onclick="publishPost()">
+      <i class="fas fa-paper-plane"></i> <span id="btnPublishText">Publish</span>
+    </button>
+  </div>
+
+  <div class="editor-body">
+    <!-- Cover image -->
+    <div class="cover-wrap" id="coverWrap">
+      <div class="cover-placeholder" id="coverPlaceholder" onclick="document.getElementById('coverFile').click()">
+        <i class="fas fa-image"></i>
+        <span>Add cover image (optional)</span>
+        <input type="file" id="coverFile" accept="image/*" style="display:none" onchange="handleCoverImage(event)"/>
+      </div>
+      <img class="cover-img hidden" id="coverImg" alt="Cover"/>
+      <button class="cover-remove hidden" id="coverRemove" onclick="removeCover()">
+        <i class="fas fa-times"></i> Remove
+      </button>
+    </div>
+
+    <!-- Title -->
+    <div class="editor-title-wrap">
+      <textarea id="postTitle" class="editor-title" placeholder="Your post title…" rows="1"
+                oninput="autoResize(this); updateEditorStatus()" maxlength="120"></textarea>
+    </div>
+
+    <!-- Tags -->
+    <div class="editor-tags-wrap">
+      <div class="tag-chips" id="tagChips"></div>
+      <input type="text" id="tagInput" class="tag-input" placeholder="Add tags (press Enter or comma)…"
+             onkeydown="handleTagInput(event)" maxlength="30"/>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="editor-toolbar">
+      <button class="tb-btn" title="Bold" onclick="fmt('bold')"><i class="fas fa-bold"></i></button>
+      <button class="tb-btn" title="Italic" onclick="fmt('italic')"><i class="fas fa-italic"></i></button>
+      <button class="tb-btn" title="Underline" onclick="fmt('underline')"><i class="fas fa-underline"></i></button>
+      <div class="tb-sep"></div>
+      <button class="tb-btn" title="Heading 2" onclick="fmt('formatBlock','h2')"><b>H2</b></button>
+      <button class="tb-btn" title="Heading 3" onclick="fmt('formatBlock','h3')"><b>H3</b></button>
+      <div class="tb-sep"></div>
+      <button class="tb-btn" title="Quote" onclick="fmt('formatBlock','blockquote')"><i class="fas fa-quote-left"></i></button>
+      <button class="tb-btn" title="Bullet list" onclick="fmt('insertUnorderedList')"><i class="fas fa-list-ul"></i></button>
+      <button class="tb-btn" title="Ordered list" onclick="fmt('insertOrderedList')"><i class="fas fa-list-ol"></i></button>
+      <div class="tb-sep"></div>
+      <button class="tb-btn" title="Link" onclick="insertLink()"><i class="fas fa-link"></i></button>
+      <button class="tb-btn" title="Horizontal rule" onclick="fmt('insertHorizontalRule')"><i class="fas fa-minus"></i></button>
+      <button class="tb-btn" title="Clear format" onclick="fmt('removeFormat')"><i class="fas fa-eraser"></i></button>
+    </div>
+
+    <!-- Editable content area -->
+    <div class="editor-content" id="editorContent" contenteditable="true"
+         data-placeholder="Begin writing your story…"
+         oninput="updateEditorStatus()"></div>
+
+    <!-- Word count strip -->
+    <div class="editor-meta-strip">
+      <span id="wordCount">0 words</span>
+      <span id="readTime">~0 min read</span>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════
+     PAGE · PROFILE
+     ════════════════════════════════════════════════ -->
+<div id="pg-profile" class="page">
+  <div class="inner-topbar">
+    <button class="back-btn" onclick="goPage('feed')"><i class="fas fa-arrow-left"></i> Feed</button>
+    <h2>My Profile</h2>
+    <div></div>
+  </div>
+  <div class="profile-wrapper">
+    <div class="profile-card">
+      <div class="pc-avatar" id="pcAvatar">U</div>
+      <div class="pc-info">
+        <h2 class="pc-name" id="pcName">User</h2>
+        <p class="pc-email" id="pcEmail">user@example.com</p>
+        <p class="pc-bio" id="pcBio"></p>
+        <div class="pc-stats">
+          <div class="pc-stat"><span class="ps-val" id="psTotalPosts">0</span><span class="ps-lbl">Posts</span></div>
+          <div class="pc-stat"><span class="ps-val" id="psTotalLikes">0</span><span class="ps-lbl">Likes Received</span></div>
+          <div class="pc-stat"><span class="ps-val" id="psTotalComments">0</span><span class="ps-lbl">Comments</span></div>
+        </div>
+      </div>
+      <button class="btn-edit-profile" onclick="openProfileEdit()">
+        <i class="fas fa-pen"></i> Edit Profile
+      </button>
+    </div>
+
+    <!-- Edit profile form (inline) -->
+    <div class="profile-edit-form hidden" id="profileEditForm">
+      <h3>Edit Profile</h3>
+      <div class="fgroup">
+        <label>Full Name</label>
+        <input type="text" id="peName" placeholder="Your name"/>
+      </div>
+      <div class="fgroup">
+        <label>Bio</label>
+        <textarea id="peBio" rows="3" placeholder="Tell readers about yourself…"></textarea>
+      </div>
+      <div class="profile-edit-actions">
+        <button class="btn-cancel-edit" onclick="closeProfileEdit()">Cancel</button>
+        <button class="btn-save-profile" onclick="saveProfile()">Save Changes</button>
+      </div>
+    </div>
+
+    <!-- My posts -->
+    <div class="profile-posts">
+      <h3 class="pp-title">My Posts</h3>
+      <div class="feed-grid" id="profilePostsGrid"></div>
+      <div class="feed-empty hidden" id="profileEmpty">
+        <i class="fas fa-scroll"></i>
+        <p>You haven't written anything yet.</p>
+        <button onclick="openEditor()"><i class="fas fa-pen-nib"></i> Write your first post</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-stack" id="toastStack"></div>
+
+<!-- Confirm modal -->
+<div class="confirm-overlay hidden" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-icon"><i class="fas fa-triangle-exclamation"></i></div>
+    <h3 id="confirmTitle">Are you sure?</h3>
+    <p id="confirmBody">This action cannot be undone.</p>
+    <div class="confirm-actions">
+      <button class="btn-conf-cancel" onclick="closeConfirm()">Cancel</button>
+      <button class="btn-conf-ok" id="btnConfOk">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
